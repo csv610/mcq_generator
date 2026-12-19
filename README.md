@@ -44,32 +44,32 @@ After installation, run `mcqgen --help` from the project root to see the availab
 ### True/False or Yes/No
 
 ```bash
-python scripts/binary_question_cli.py \
+mcqgen \
   --field "Biology" \
   --difficulty easy \
   --count 5 \
-  --question-type true_false \
-  --provider openai \
-  --model gpt-4o-mini
+  --type true_false
 ```
+
+Use `--type yes_no` for Yes/No questions. The same `mcqgen` command handles all three formats.
 
 ### Input parameters
 
-The MCQ and binary commands share several parameters. The **Applies to** column shows which command accepts each one:
+Use `--type` (or `--question-type`) to choose the format, then run all formats with `mcqgen`:
 
 | Parameter | Applies to | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `--field`, `-f` | Both | Yes | — | Main subject or topic, such as `Physics` or `Biology`. |
-| `--subfield`, `-sf` | Both | No | None | Narrower topic within the field, such as `Mechanics`. |
-| `--difficulty`, `-d` | Both | No | `medium` | Difficulty: `easy`, `medium`, or `hard`. |
-| `--count`, `-c` | Both | No | `5` | Number of questions to generate; must be at least 1. |
-| `--max-tokens` | Both | No | MCQ: `3000`; binary: `2000` | Maximum output tokens requested from the language model; must be at least 100. |
-| `--provider` | Both | No | `ollama` | Provider: `ollama`, `openai`, `claude`, `perplexity`, or `litellm`. The default runs locally; hosted providers need their matching API key. |
-| `--model` | Both | No | `gemma4` | Model name for the selected provider. With the default Ollama provider, Gemma 4 must be installed locally (`ollama pull gemma4`). |
-| `--save` | Both | No | Generated filename | JSON output path. If omitted, the command creates a filename automatically. |
-| `--options`, `-o` | MCQ only | Yes | — | Number of answer options per question; must be greater than 1. |
-| `--correct-answers` | MCQ only | No | `1` | Number of correct option letters. Use `0` for “None of the Above,” or set it equal to `--options` for “All of the Above.” It cannot exceed the number of options. |
-| `--question-type`, `-qt` | Binary only | No | `true_false` | Select `true_false` or `yes_no`. Binary questions are displayed after generation. |
+| `--field`, `-f` | All | Yes | — | Main subject or topic, such as `Physics` or `Biology`. |
+| `--subfield`, `-sf` | All | No | None | Narrower topic within the field, such as `Mechanics`. |
+| `--difficulty`, `-d` | All | No | `medium` | Difficulty: `easy`, `medium`, or `hard`. |
+| `--count`, `-c` | All | No | `5` | Number of questions to generate; must be at least 1. |
+| `--max-tokens` | All | No | `3000` | Maximum output tokens requested from the language model; must be at least 100. |
+| `--provider` | All | No | `ollama` | Provider: `ollama`, `openai`, `claude`, `perplexity`, or `litellm`. The default runs locally; hosted providers need their matching API key. |
+| `--model` | All | No | `gemma4` | Model name for the selected provider. With Ollama, install Gemma 4 locally using `ollama pull gemma4`. |
+| `--save` | All | No | Generated filename | JSON output path. If omitted, the command creates a filename automatically. |
+| `--type`, `--question-type`, `-qt` | All | No | `multiple_choice` | Choose `multiple_choice`, `true_false`, or `yes_no`. |
+| `--options`, `-o` | Multiple choice | No | `4` | Number of answer options per question; must be greater than 1. |
+| `--correct-answers` | Multiple choice | No | `1` | Number of correct option letters. Use `0` for “None of the Above,” or set it equal to `--options` for “All of the Above.” It cannot exceed the number of options. |
 
 ## Python package
 
