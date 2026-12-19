@@ -2,7 +2,7 @@
 
 ## Overview
 
-AI-powered question generation tool with two CLI interfaces for creating multiple-choice and binary (True/False, Yes/No) questions.
+AI-powered question generation tool with one `mcqgen` CLI for multiple-choice, True/False, and Yes/No questions.
 
 ## Core Features
 
@@ -38,12 +38,9 @@ Choose between OpenAI, Claude, Perplexity, or any LiteLLM-supported provider.
 
 ## Technical Features
 
-### CLI Tools
+### CLI Command
 
-| Script | Purpose |
-|--------|---------|
-| `scripts/mcq_generate_cli.py` | Generate multiple-choice questions |
-| `scripts/binary_question_cli.py` | Generate True/False and Yes/No questions |
+Use `mcqgen` for multiple-choice, True/False, and Yes/No questions. Select a format with `--type`.
 
 ### Architecture
 
