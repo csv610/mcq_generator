@@ -25,14 +25,11 @@ Welcome to the MCQ Generator documentation. This folder contains everything you 
 # Install
 pip install -e .
 
-# Set API key
-export PERPLEXITY_API_KEY="pplx-..."
-
-# Generate MCQs
-python scripts/mcq_generate_cli.py --field "Python" --options 4
+# Generate multiple-choice questions
+mcqgen --field "Python" --type multiple_choice --options 4
 
 # Generate True/False questions
-python scripts/binary_question_cli.py --field "Biology" --question-type true_false
+mcqgen --field "Biology" --type true_false
 ```
 
 ## Features
