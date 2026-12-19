@@ -1,47 +1,28 @@
-# MCQ Generation using LLM
+# MCQ Generator
 
-Generating Multi-Choice Questions (MCQ) that evaluates diverse knowledge of the test takers is often
-very challenging and time-consuming task. Large Language Models (LLMs) hold a promising method that can
-be useful while meeting the objectives of the MCQ.
+Generate multiple-choice, True/False, and Yes/No questions from the command line using language models through LiteLLM. The prompts encourage clear, varied questions, but generated content is not independently fact-checked.
 
-## Using the Power of AI in Question Generation
+## Installation
 
-Our MCQ Generator leverages AI models including **OpenAI's GPT**, **Claude**, and **Perplexity** via the **LiteLLM** library to generate thoughtful, relevant, and challenging questions. These models allow the tool to create questions that are not only grammatically accurate but also contextually relevant, tailored to various subjects and difficulty levels.
+Use Python 3.10 or newer. From the project root, install the package and its dependencies:
 
-### Key Features
+```bash
+python -m pip install -e .
+```
 
-#### 1. Flexible Model Selection
-Choose between OpenAI, Claude, Perplexity, or any LiteLLM-supported provider.
+Set the API key for the provider you plan to use. For example:
 
-#### 2. Customizable Question Generation
-Tailor your quiz to perfection with these CLI options:
-- **Field**: Subject area for question generation (required).
-- **Subfield**: Optional sub-category within the field.
-- **Difficulty Level**: Select from easy, medium, or hard (default: medium).
-- **Number of Questions**: Choose how many questions to generate (default: 5).
-- **Options per Question**: Define the number of answer choices (required, must be > 1).
-- **Correct Answers**: Set number of correct answers per question (default: 1).
-  - Use `0` for "None of the Above" questions
-  - Use value equal to options count for "All of the Above" questions
-- **Maximum Token Limit**: Adjust the token limit for LLM response (default: 3000).
+```bash
+export PERPLEXITY_API_KEY="your-key"
+# Or use OPENAI_API_KEY for OpenAI, or ANTHROPIC_API_KEY for Claude.
+```
 
-#### 3. Question Types
-- **Multiple Choice Questions** (MCQ) with customizable option count
-- **True/False Questions**
-- **Yes/No Questions**
+On Windows PowerShell, use `$env:PERPLEXITY_API_KEY="your-key"` for the current terminal session. Keep keys private and do not commit them to the repository.
 
-#### 4. Comprehensive Question Analysis
-For every generated question, users can:
-- **Check the Correct Answer**: Instantly verify the solution.
-- **Request a Detailed Explanation**: Gain insights into why the answer is correct or incorrect.
-- **Access Prerequisite Knowledge**: Understand any foundational concepts needed for the question.
-- **Translate the Question**: Convert the question to different languages.
+## Generate questions
 
-## CLI Usage
+### Multiple choice
 
-The MCQ Generator provides two command-line interfaces:
-
-### MCQ Generation
 ```bash
 python scripts/mcq_generate_cli.py \
   --field "Physics" \
@@ -55,7 +36,10 @@ python scripts/mcq_generate_cli.py \
   --save questions.json
 ```
 
-### Binary Question Generation
+`--correct-answers 0` requests a “None of the Above” key; a value equal to `--options` requests “All of the Above.” Other values request that exact number of option letters. The tool validates parsed answer labels and reports an error if it cannot parse the requested number of questions.
+
+### True/False or Yes/No
+
 ```bash
 python scripts/binary_question_cli.py \
   --field "Biology" \
@@ -66,60 +50,20 @@ python scripts/binary_question_cli.py \
   --model gpt-4o-mini
 ```
 
-### Arguments:
-- `--field`, `-f` (required): Subject field for questions
-- `--subfield`, `-sf` (optional): Sub-category within the field
-- `--difficulty`, `-d` (default: medium): Easy, medium, or hard
-- `--count`, `-c` (default: 5): Number of questions to generate
-- `--options`, `-o` (MCQ only, required): Number of options per question (> 1)
-- `--correct-answers` (MCQ only, default: 1): Number of correct answers per question
-- `--question-type`, `-qt` (binary only, default: true_false): true_false or yes_no
-- `--max-tokens` (default: 3000): Maximum tokens for LLM response
-- `--provider` (default: perplexity): LLM provider (openai, claude, perplexity, litellm)
-- `--model` (default: sonar): Model name specific to the provider
-- `--save`: Output JSON file (auto-generated filename if not specified)
+Both CLIs accept `--field` (required), `--subfield`, `--difficulty` (`easy`, `medium`, `hard`), `--count` (default `5`), `--max-tokens`, `--provider` (`openai`, `claude`, `perplexity`, `litellm`), `--model`, and `--save`. The MCQ CLI also requires `--options` and accepts `--correct-answers`. The binary CLI accepts `--question-type` (`true_false` or `yes_no`). `--max-tokens` defaults to `3000` for MCQ and `2000` for binary generation. Binary questions are displayed after generation.
 
-## Technical Detail
+## Python package
 
-The **MCQ Generator** is built using Python with the **LiteLLM** library, providing a unified interface for multiple LLM providers. The system includes:
+The `mcq_generator` package exposes `MCQGenerator`, `BinaryQuestionGenerator`, and the prompt and analysis helpers. See [docs/CLI_USAGE.md](docs/CLI_USAGE.md) for command details and JSON output examples.
 
-- **mcq_generate_cli.py** / **binary_question_cli.py**: Command-line interfaces with argument parsing and validation
-- **MCQGenerator**: Core engine managing question generation and display
-- **BinaryQuestionGenerator**: Generates True/False and Yes/No questions
-- **QuestionGenerator**: Handles LLM API calls via LiteLLM and response parsing
-- **PromptBuilder**: Creates optimized prompts with competitive exam quality rules
+## Streamlit apps
 
-The system ensures content meets factual accuracy and adheres to educational best practices through comprehensive prompt engineering.
+The repository includes Streamlit applications. Their setup and launch instructions are in [apps/README.md](apps/README.md). The alternative `mcq_generator.py` app currently uses a separate OpenAI implementation with fixed four-option, single-answer questions; its behavior differs from the configurable LiteLLM CLI.
 
-## Real-World Applications
+## Tests
 
-This tool has a broad range of applications across various fields:
-- **Education**: Teachers can quickly generate quizzes for assessments or homework.
-- **E-Learning Platforms**: Content creators can generate quizzes that complement their online courses.
-- **Corporate Training**: HR departments can create skill evaluation tests for employees.
-- **Test Prep Companies**: Generate practice questions for standardized tests like SAT, GRE, etc.
-- **Gamified Learning Apps**: Integrate endless MCQs into educational games for dynamic learning experiences.
-
-## Testing
-
-The MCQ Generator includes comprehensive unit tests covering all major components:
+Run the test suite from the repository root:
 
 ```bash
 python -m unittest discover tests -v
 ```
-
-### Test Coverage:
-- **PromptBuilder**: 11 tests covering all prompt generation methods
-- **QuestionGenerator**: 11 tests covering parsing and answer extraction
-- **MCQGenerator**: 6 tests covering validation and display
-- **Binary Question CLI**: 33 tests covering argument parsing, validation, file operations, and display
-- **Total**: 61 tests
-
-### Key Test Scenarios:
-- Dynamic option generation (2-6 options)
-- Multiple answer formats (comma-separated, "and", special cases)
-- "All of the Above" and "None of the Above" handling
-- Input validation and error handling
-- CLI argument parsing and validation
-- JSON file save/load operations
-- Edge cases and boundary conditions
