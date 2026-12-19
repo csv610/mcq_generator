@@ -43,8 +43,8 @@ class PromptBuilder:
             correct_answer_instruction = "with 'All of the Above' as the only correct answer"
             answer_format = f"Correct Answer: ['All of the Above']"
         else:
-            correct_answer_instruction = f"with {num_correct_answers} correct answer(s) (can include 'All of the Above' or 'None of the Above')"
-            answer_format = f"Correct Answer: [One or more from {correct_answer_format}, or 'All of the Above', or 'None of the Above']"
+            correct_answer_instruction = f"with exactly {num_correct_answers} correct answer(s)"
+            answer_format = f"Correct Answer: [Exactly {num_correct_answers} option letters from {correct_answer_format}]"
 
         new_prompt  = f"""Generate {num_questions} unambiguous, unbiased, and verifiable multiple-choice questions about {field} at a {difficulty} difficulty level in English for competitive exams.
 
