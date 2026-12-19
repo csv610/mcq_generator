@@ -160,15 +160,15 @@ def main():
     )
     parser.add_argument(
         "--provider",
-        choices=["openai", "claude", "perplexity", "litellm"],
-        default="perplexity",
-        help="LLM provider (default: perplexity)",
+        choices=["ollama", "openai", "claude", "perplexity", "litellm"],
+        default="ollama",
+        help="LLM provider (default: ollama)",
     )
     parser.add_argument(
         "--model",
         type=str,
-        default="sonar",
-        help="Model name (default: sonar)",
+        default="gemma4",
+        help="Model name (default: gemma4)",
     )
     parser.add_argument(
         "--save",
