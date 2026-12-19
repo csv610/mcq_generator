@@ -63,7 +63,7 @@ class BinaryQuestionGenerator:
         pattern = rf"Question:\s*(.+?)(?:\n|$)\s*Answer:\s*{answer_pattern}\s*(?:\n|$)\s*Explanation:\s*(.+?)(?:\n\n|$)"
 
         match = re.search(pattern, response_text, re.DOTALL)
-        if match:
+        if match and match.group(1).strip() and match.group(3).strip():
             return {
                 "question": match.group(1).strip(),
                 "correct_answer": match.group(2).strip(),
@@ -113,14 +113,15 @@ class BinaryQuestionGenerator:
                 f"question_type must be one of {self.VALID_TYPES}, got '{config.question_type}'"
             )
 
+        topic = f"{config.field} - {config.subfield}" if config.subfield else config.field
         if config.question_type == "true_false":
             prompt = self.prompt_builder.get_true_false_question_generation_prompt(
-                config.field, config.num_questions, config.difficulty
+                topic, config.num_questions, config.difficulty
             )
             desc = "Parsing True/False questions"
         else:  # yes_no
             prompt = self.prompt_builder.get_yes_no_question_generation_prompt(
-                config.field, config.num_questions, config.difficulty
+                topic, config.num_questions, config.difficulty
             )
             desc = "Parsing Yes/No questions"
 
@@ -142,6 +143,11 @@ class BinaryQuestionGenerator:
                 pbar.update(1)
 
         logger.info("Generated %d %s questions", len(questions), config.question_type)
+        if len(questions) != config.num_questions:
+            raise RuntimeError(
+                f"Requested {config.num_questions} questions but parsed {len(questions)}. "
+                "The model response did not contain the requested number of valid questions."
+            )
         return questions
 
 
