@@ -13,11 +13,6 @@ from pathlib import Path
 from mcq_generator.binary_question_generator import BinaryQuestionGenerator, QuestionConfig
 
 logger = logging.getLogger(__name__)
-if not logger.handlers:
-    handler = logging.FileHandler("binary_question_cli.log")
-    handler.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
-    logger.addHandler(handler)
-    logger.setLevel(logging.INFO)
 
 
 def _format_model_id(provider: str, model_name: str) -> str:
@@ -124,6 +119,11 @@ def _display_questions(questions: list, question_type: str) -> None:
 
 def main():
     """Main CLI entry point"""
+    if not logger.handlers:
+        handler = logging.FileHandler("binary_question_cli.log")
+        handler.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
     parser = argparse.ArgumentParser(
         prog="binary_question_cli",
         description="Create True/False and Yes/No questions using AI",
@@ -175,12 +175,6 @@ def main():
         type=str,
         help="Save to JSON file (auto-generated if not specified)",
     )
-    parser.add_argument(
-        "--display",
-        action="store_true",
-        help="Display questions after generation (default: True)",
-    )
-
     args = parser.parse_args()
 
     try:
