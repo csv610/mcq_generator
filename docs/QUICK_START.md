@@ -17,7 +17,7 @@ ollama pull gemma4
 ### Generate MCQs
 
 ```bash
-python scripts/mcq_generate_cli.py \
+mcqgen \
   --field "Python" \
   --difficulty medium \
   --count 5 \
@@ -28,18 +28,17 @@ python scripts/mcq_generate_cli.py \
 ### Generate True/False Questions
 
 ```bash
-python scripts/binary_question_cli.py \
+mcqgen \
   --field "Biology" \
   --difficulty easy \
   --count 5 \
-  --question-type true_false
+  --type true_false
 ```
 
 ## Help
 
 ```bash
-python scripts/mcq_generate_cli.py --help
-python scripts/binary_question_cli.py --help
+mcqgen --help
 ```
 
 ## Common CLI Options
@@ -49,6 +48,8 @@ python scripts/binary_question_cli.py --help
 | `--field, -f` | Subject field (required) | - |
 | `--difficulty, -d` | easy, medium, hard | medium |
 | `--count, -c` | Number of questions | 5 |
+| `--type` | multiple_choice, true_false, yes_no | multiple_choice |
+| `--options, -o` | Options per multiple-choice question | 4 |
 | `--provider` | ollama, openai, claude, perplexity, litellm | ollama |
 | `--model` | Model name | gemma4 |
 | `--save` | Output JSON file | auto-generated |
