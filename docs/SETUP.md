@@ -4,7 +4,7 @@
 
 - Python 3.10 or higher
 - pip (Python package manager)
-- An API key from one of: Perplexity, OpenAI, Anthropic, or another LiteLLM provider
+- [Ollama](https://ollama.com/download) for the default local Gemma 4 model
 
 ## Step 1: Verify Python Installation
 
@@ -24,31 +24,18 @@ pip install -e .
 
 This installs the `mcq_generator` package and its dependencies (`litellm`, `tenacity`, `tqdm`).
 
-## Step 3: Configure API Keys
+## Step 3: Download Gemma 4
 
-The default provider is Perplexity. Set the corresponding environment variable:
-
-**For Perplexity (default):**
 ```bash
-export PERPLEXITY_API_KEY="pplx-..."
+ollama pull gemma4
 ```
 
-**For OpenAI:**
-```bash
-export OPENAI_API_KEY="sk-..."
-```
-
-**For Claude/Anthropic:**
-```bash
-export ANTHROPIC_API_KEY="sk-ant-..."
-```
-
-You can also add these to your shell profile (`~/.zshrc`, `~/.bashrc`, etc.).
+Ollama must be running when you generate questions. The default local setup needs no API key. If you select a hosted provider instead, set its API key in your environment.
 
 ## Step 4: Verify Installation
 
 ```bash
-python scripts/mcq_generate_cli.py --help
+mcqgen --help
 python scripts/binary_question_cli.py --help
 ```
 
@@ -78,7 +65,7 @@ All CLIs require `--field` (or `-f`) with a non-empty subject.
 
 ### API Key Issues
 
-Check that the environment variable for your chosen provider is set:
+The default Ollama provider runs locally and needs no API key. For a hosted provider, check that its environment variable is set. For example:
 ```bash
 echo $PERPLEXITY_API_KEY
 echo $OPENAI_API_KEY
