@@ -58,7 +58,7 @@ python scripts/binary_question_cli.py \
 The MCQ and binary commands share several parameters. The **Applies to** column shows which command accepts each one:
 
 | Parameter | Applies to | Required | Default | Description |
-| --- | --- | --- | --- |
+| --- | --- | --- | --- | --- |
 | `--field`, `-f` | Both | Yes | — | Main subject or topic, such as `Physics` or `Biology`. |
 | `--subfield`, `-sf` | Both | No | None | Narrower topic within the field, such as `Mechanics`. |
 | `--difficulty`, `-d` | Both | No | `medium` | Difficulty: `easy`, `medium`, or `hard`. |
