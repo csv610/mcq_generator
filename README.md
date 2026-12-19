@@ -54,7 +54,29 @@ python scripts/binary_question_cli.py \
   --model gpt-4o-mini
 ```
 
-Both CLIs accept `--field` (required), `--subfield`, `--difficulty` (`easy`, `medium`, `hard`), `--count` (default `5`), `--max-tokens`, `--provider` (`openai`, `claude`, `perplexity`, `litellm`), `--model`, and `--save`. The MCQ CLI also requires `--options` and accepts `--correct-answers`. The binary CLI accepts `--question-type` (`true_false` or `yes_no`). `--max-tokens` defaults to `3000` for MCQ and `2000` for binary generation. Binary questions are displayed after generation.
+### Input parameters
+
+Both commands accept these parameters:
+
+| Parameter | Required | Default | Description |
+| --- | --- | --- | --- |
+| `--field`, `-f` | Yes | — | Main subject or topic, such as `Physics` or `Biology`. |
+| `--subfield`, `-sf` | No | None | Narrower topic within the field, such as `Mechanics`. |
+| `--difficulty`, `-d` | No | `medium` | Difficulty: `easy`, `medium`, or `hard`. |
+| `--count`, `-c` | No | `5` | Number of questions to generate; must be at least 1. |
+| `--max-tokens` | No | MCQ: `3000`; binary: `2000` | Maximum output tokens requested from the language model; must be at least 100. |
+| `--provider` | No | `perplexity` | Provider: `openai`, `claude`, `perplexity`, or `litellm`. Set the matching provider API key in your environment. |
+| `--model` | No | `sonar` | Model name for the selected provider. You may pass a provider-qualified LiteLLM model ID, for example `openai/gpt-4o-mini`. |
+| `--save` | No | Generated filename | JSON output path. If omitted, the command creates a filename automatically. |
+
+The multiple-choice command also accepts:
+
+| Parameter | Required | Default | Description |
+| --- | --- | --- | --- |
+| `--options`, `-o` | Yes | — | Number of answer options per question; must be greater than 1. |
+| `--correct-answers` | No | `1` | Number of correct option letters. Use `0` for “None of the Above,” or set it equal to `--options` for “All of the Above.” It cannot exceed the number of options. |
+
+The binary command also accepts `--question-type`, `-qt` (default `true_false`), which selects `true_false` or `yes_no`. Binary questions are displayed after generation.
 
 ## Python package
 
@@ -66,7 +88,13 @@ The repository includes Streamlit applications. Their setup and launch instructi
 
 ## Tests
 
-Run the test suite from the repository root:
+The test suite uses Python's built-in `unittest` and covers the CLI output and validation, prompt construction, and question parsing. From the repository root, activate the `mcqenv` virtual environment created during installation and run:
+
+```bash
+make test
+```
+
+You can also run the tests directly with the active Python environment:
 
 ```bash
 python -m unittest discover tests -v
