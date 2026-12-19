@@ -39,7 +39,7 @@ class TestPromptBuilder(unittest.TestCase):
         )
         self.assertIn("Chemistry", prompt)
         self.assertIn("Hard", prompt)
-        self.assertIn("with 2 correct answer(s)", prompt)
+        self.assertIn("with exactly 2 correct answer(s)", prompt)
         self.assertIn("A. [Option A]", prompt)
         self.assertIn("E. [Option E]", prompt)
 
