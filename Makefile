@@ -1,5 +1,7 @@
 .PHONY: help venv install act test run clean cleandirs lint format
 
+PYTHON ?= python3.12
+
 help:
 	@echo "MCQ Generator - Available commands:"
 	@echo "  make venv         - Create virtual environment"
@@ -13,7 +15,7 @@ help:
 	@echo "  make format       - Format code with black"
 
 venv:
-	python3 -m venv mcqenv
+	$(PYTHON) -m venv mcqenv
 	. mcqenv/bin/activate && pip install --upgrade pip
 
 act:
