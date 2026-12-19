@@ -6,10 +6,10 @@
 pip install -e .
 ```
 
-Set your API key (default provider is Perplexity):
+The default provider is local Ollama. Install Ollama, then download Gemma 4:
 
 ```bash
-export PERPLEXITY_API_KEY="your_key_here"
+ollama pull gemma4
 ```
 
 ## Basic Usage
@@ -49,8 +49,8 @@ python scripts/binary_question_cli.py --help
 | `--field, -f` | Subject field (required) | - |
 | `--difficulty, -d` | easy, medium, hard | medium |
 | `--count, -c` | Number of questions | 5 |
-| `--provider` | openai, claude, perplexity, litellm | perplexity |
-| `--model` | Model name | sonar |
+| `--provider` | ollama, openai, claude, perplexity, litellm | ollama |
+| `--model` | Model name | gemma4 |
 | `--save` | Output JSON file | auto-generated |
 
 For detailed documentation, see the other docs in this directory.
