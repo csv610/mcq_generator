@@ -13,6 +13,9 @@ dependencies = [
     "tqdm",
 ]
 
+[project.scripts]
+mcqgen = "mcq_generator.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
