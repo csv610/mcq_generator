@@ -4,11 +4,15 @@ Generate multiple-choice, True/False, and Yes/No questions from the command line
 
 ## Installation
 
-Use Python 3.10 or newer. From the project root, install the package and its dependencies:
+Use Python 3.10 or newer. From the project root, create and activate a virtual environment, then install the package and its dependencies:
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e .
 ```
+
+On Windows PowerShell, activate it with `.venv\Scripts\Activate.ps1` instead of `source .venv/bin/activate`. Activate the environment again in each new terminal before running the commands below.
 
 Set the API key for the provider you plan to use. For example:
 
