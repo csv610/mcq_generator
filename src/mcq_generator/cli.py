@@ -7,6 +7,14 @@ Creates multiple-choice questions using AI with customizable options and difficu
 import argparse
 import sys
 import json
+import re
+from datetime import datetime
+from pathlib import Path
+
+from mcq_generator.binary_question_generator import (
+    BinaryQuestionGenerator,
+    QuestionConfig as BinaryQuestionConfig,
+)
 from mcq_generator.mcq_generator import MCQGenerator, QuestionConfig, setup_logger
 
 logger = None
@@ -44,8 +52,14 @@ def _validate_cli_args(args) -> None:
     if args.count < 1:
         raise ValueError("Number of questions (--count) must be at least 1")
 
-    if args.options < 2:
+    if args.max_tokens < 100:
+        raise ValueError("Max tokens must be at least 100")
+
+    if args.question_type == "multiple_choice" and args.options < 2:
         raise ValueError("Number of options (--options) must be greater than 1")
+
+    if args.question_type != "multiple_choice":
+        return
 
     if args.correct_answers < 0:
         msg = "Number of correct answers must be at least 0 (0 means 'None of the Above')"
@@ -54,8 +68,38 @@ def _validate_cli_args(args) -> None:
     if args.correct_answers > args.options:
         raise ValueError("Number of correct answers cannot exceed number of options")
 
-    if args.max_tokens < 100:
-        raise ValueError("Max tokens must be at least 100")
+
+def _display_binary_questions(questions: list, question_type: str) -> None:
+    label = "True/False" if question_type == "true_false" else "Yes/No"
+    print(f"\n{label} Questions ({len(questions)} total)\n")
+    for index, question in enumerate(questions, 1):
+        print(f"Question {index}:\n  {question['question']}")
+        print(f"  Answer: {question['correct_answer']}")
+        print(f"  Explanation: {question['explanation']}\n")
+
+
+def _save_binary_questions(
+    questions: list, field: str, question_type: str, filename: str = None
+) -> str:
+    if not filename:
+        safe_field = re.sub(r"[^a-zA-Z0-9_-]+", "_", field.strip().lower()).strip("_")
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"{question_type}_{safe_field}_{timestamp}.json"
+
+    data = {
+        "metadata": {
+            "field": field,
+            "question_type": question_type,
+            "count": len(questions),
+            "generated_at": datetime.now().isoformat(),
+        },
+        "questions": questions,
+    }
+    filepath = Path(filename)
+    with filepath.open("w", encoding="utf-8") as output_file:
+        json.dump(data, output_file, indent=2)
+    return str(filepath)
+
 
 
 def main():
@@ -63,7 +107,7 @@ def main():
     global logger
     logger = setup_logger()
     parser = argparse.ArgumentParser(
-        prog="mcqgen", description="Create MCQ questions using AI"
+        prog="mcqgen", description="Generate multiple-choice, True/False, or Yes/No questions"
     )
 
     parser.add_argument("--field", "-f", type=str, required=True, help="Topic or subject field")
@@ -79,7 +123,15 @@ def main():
         "--count", "-c", type=int, default=5, help="Number of questions (default: 5)"
     )
     parser.add_argument(
-        "--options", "-o", type=int, required=True, help="Options per question (must be > 1)"
+        "--question-type",
+        "--type",
+        "-qt",
+        choices=["multiple_choice", "true_false", "yes_no"],
+        default="multiple_choice",
+        help="Question format (default: multiple_choice)",
+    )
+    parser.add_argument(
+        "--options", "-o", type=int, default=4, help="Options per multiple-choice question (default: 4)"
     )
     parser.add_argument(
         "--correct-answers",
@@ -106,20 +158,39 @@ def main():
     try:
         _validate_cli_args(args)
         model = setup_model(args.provider, args.model)
-        engine = MCQGenerator(model)
-        config = QuestionConfig(
-            field=args.field,
-            difficulty=args.difficulty.capitalize(),
-            num_questions=args.count,
-            num_options=args.options,
-            num_correct_answers=args.correct_answers,
-            max_tokens=args.max_tokens,
-            subfield=args.subfield,
-        )
-        filepath = engine.generate(config, args.save)
-        with open(filepath) as f:
-            data = json.load(f)
-        engine.display_questions(data["questions"])
+        if args.question_type == "multiple_choice":
+            engine = MCQGenerator(model)
+            config = QuestionConfig(
+                field=args.field,
+                difficulty=args.difficulty.capitalize(),
+                num_questions=args.count,
+                num_options=args.options,
+                num_correct_answers=args.correct_answers,
+                max_tokens=args.max_tokens,
+                subfield=args.subfield,
+            )
+            filepath = engine.generate(config, args.save)
+            with open(filepath, encoding="utf-8") as question_file:
+                data = json.load(question_file)
+            engine.display_questions(data["questions"])
+        else:
+            generator = BinaryQuestionGenerator(model)
+            config = BinaryQuestionConfig(
+                field=args.field,
+                difficulty=args.difficulty.capitalize(),
+                num_questions=args.count,
+                question_type=args.question_type,
+                max_tokens=args.max_tokens,
+                subfield=args.subfield,
+            )
+            questions = generator.generate_questions(config)
+            if not questions:
+                raise RuntimeError("No questions were generated")
+            _display_binary_questions(questions, args.question_type)
+            filepath = _save_binary_questions(
+                questions, args.field, args.question_type, args.save
+            )
+            print(f"✓ Saved to '{filepath}'")
     except ValueError as e:
         print(f"Invalid input: {e}", file=sys.stderr)
         logger.error(f"Validation error: {e}")
