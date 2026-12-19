@@ -20,7 +20,7 @@ from .prompt_builder import PromptBuilder
 
 
 def setup_logger(name: str = __name__) -> logging.Logger:
-    """Setup logging configuration (console + file)."""
+    """Configure logging for an application that explicitly requests it."""
     logger = logging.getLogger(name)
     if logger.handlers:
         return logger
@@ -68,7 +68,7 @@ class QuestionGenerator:
         self.model = model
         self.prompt_builder = PromptBuilder()
 
-    def parse_question(self, response_text: str, num_options: int) -> dict:
+    def parse_question(self, response_text: str, num_options: int, num_correct_answers: int = None) -> dict:
         """Parse LLM response into structured question format.
 
         Dynamically builds regex pattern based on the number of options to extract
@@ -109,6 +109,18 @@ class QuestionGenerator:
             # Parse multiple answers: "A", "A and B", "A, B, C", "All of the Above",
             # "None of the Above"
             correct_answers = self._parse_correct_answers(correct_answer_str)
+            if not self._valid_answers(correct_answers, option_letters):
+                return {}
+            if num_correct_answers is not None:
+                expected = (
+                    ["None of the Above"] if num_correct_answers == 0
+                    else ["All of the Above"] if num_correct_answers == num_options
+                    else None
+                )
+                if expected is not None and correct_answers != expected:
+                    return {}
+                if expected is None and len(correct_answers) != num_correct_answers:
+                    return {}
 
             return {
                 "question": match.group(1).strip(),
@@ -116,6 +128,12 @@ class QuestionGenerator:
                 "correct_answer": correct_answers,
             }
         return {}
+
+    @staticmethod
+    def _valid_answers(answers: list, option_letters: list[str]) -> bool:
+        if answers in (["All of the Above"], ["None of the Above"]):
+            return True
+        return bool(answers) and all(answer in option_letters for answer in answers) and len(set(answers)) == len(answers)
 
     def _parse_correct_answers(self, answer_str: str) -> list:
         """Parse correct answer string into a list.
@@ -205,12 +223,17 @@ class QuestionGenerator:
         questions = []
         with tqdm(total=len(response_list), desc="Parsing questions", unit="q") as pbar:
             for choice in response_list:
-                parsed = self.parse_question(choice, num_options)
+                parsed = self.parse_question(choice, num_options, num_correct_answers)
                 if parsed:
                     questions.append(parsed)
                 pbar.update(1)
 
         logger.info("Generated %d questions", len(questions))
+        if len(questions) != num_questions:
+            raise RuntimeError(
+                f"Requested {num_questions} questions but parsed {len(questions)}. "
+                "The model response did not contain the requested number of valid questions."
+            )
         return questions
 
 
@@ -237,6 +260,8 @@ class MCQGenerator:
             raise ValueError("Number of options must be > 1")
         if num_correct_answers < 0:
             raise ValueError("Number of correct answers must be >= 0")
+        if num_correct_answers > num_options:
+            raise ValueError("Number of correct answers cannot exceed number of options")
 
     def generate(self, config: QuestionConfig, filename: str = None) -> str:
         """Create MCQ questions and save to JSON file.
@@ -272,6 +297,12 @@ class MCQGenerator:
             config.num_options,
             config.num_correct_answers,
         )
+
+        if len(questions) != config.num_questions:
+            raise RuntimeError(
+                f"Requested {config.num_questions} questions but parsed {len(questions)}. "
+                "The model response did not contain the requested number of valid questions."
+            )
 
         if not questions:
             logger.error("Question generation failed: no questions returned")
