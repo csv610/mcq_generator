@@ -9,7 +9,7 @@ import sys
 import json
 from mcq_generator.mcq_generator import MCQGenerator, QuestionConfig, setup_logger
 
-logger = setup_logger()
+logger = None
 
 
 def _format_model_id(provider: str, model_name: str) -> str:
@@ -60,6 +60,8 @@ def _validate_cli_args(args) -> None:
 
 def main():
     """Main CLI entry point"""
+    global logger
+    logger = setup_logger()
     parser = argparse.ArgumentParser(
         prog="mcq_generate_cli", description="Create MCQ questions using AI"
     )
