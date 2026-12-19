@@ -36,13 +36,12 @@ Ollama must be running when you generate questions. The default local setup need
 
 ```bash
 mcqgen --help
-python scripts/binary_question_cli.py --help
 ```
 
 ## Step 5: Generate Your First Questions
 
 ```bash
-python scripts/mcq_generate_cli.py \
+mcqgen \
   --field "Python Programming" \
   --difficulty medium \
   --count 3 \
