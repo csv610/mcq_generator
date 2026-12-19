@@ -10,10 +10,10 @@ pip install -e .
 
 ## Setup
 
-Set your API key (default provider is Perplexity):
+The default provider is local Ollama. Install Ollama and pull Gemma 4:
 
 ```bash
-export PERPLEXITY_API_KEY="pplx-..."
+ollama pull gemma4
 ```
 
 ## MCQ Generation CLI
@@ -27,8 +27,6 @@ python scripts/mcq_generate_cli.py \
   --count 5 \
   --options 4 \
   --correct-answers 1 \
-  --provider perplexity \
-  --model sonar \
   --save physics.json
 ```
 
@@ -43,8 +41,8 @@ python scripts/mcq_generate_cli.py \
 | `--options, -o` | Yes | Options per question (> 1) | - |
 | `--correct-answers` | No | Correct answers per question | 1 |
 | `--max-tokens` | No | Max tokens for LLM | 3000 |
-| `--provider` | No | openai, claude, perplexity, litellm | perplexity |
-| `--model` | No | Model name | sonar |
+| `--provider` | No | ollama, openai, claude, perplexity, litellm | ollama |
+| `--model` | No | Model name | gemma4 |
 | `--save` | No | Output JSON file | auto-generated |
 
 ### Examples
@@ -86,8 +84,8 @@ python scripts/binary_question_cli.py \
 | `--count, -c` | No | Number of questions | 5 |
 | `--question-type, -qt` | No | true_false, yes_no | true_false |
 | `--max-tokens` | No | Max tokens for LLM | 2000 |
-| `--provider` | No | openai, claude, perplexity, litellm | perplexity |
-| `--model` | No | Model name | sonar |
+| `--provider` | No | ollama, openai, claude, perplexity, litellm | ollama |
+| `--model` | No | Model name | gemma4 |
 | `--save` | No | Output JSON file | auto-generated |
 | `--display` | No | Show questions after generation | True |
 
