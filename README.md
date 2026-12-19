@@ -14,31 +14,30 @@ python -m pip install -e .
 
 On Windows PowerShell, activate it with `mcqenv\Scripts\Activate.ps1` instead of `source mcqenv/bin/activate`. Activate the environment again in each new terminal before running the commands below. Your shell prompt should then show `(mcqenv)`.
 
-Set the API key for the provider you plan to use. For example:
+By default, the CLIs use Gemma 4 locally through Ollama. Install [Ollama](https://ollama.com/download), then download the model and start Ollama:
 
 ```bash
-export PERPLEXITY_API_KEY="your-key"
-# Or use OPENAI_API_KEY for OpenAI, or ANTHROPIC_API_KEY for Claude.
+ollama pull gemma4
 ```
 
-On Windows PowerShell, use `$env:PERPLEXITY_API_KEY="your-key"` for the current terminal session. Keep keys private and do not commit them to the repository.
+No API key is needed for the default local model. If you select a hosted provider, set its corresponding API key in your environment and keep it private.
 
 ## Generate questions
 
 ### Multiple choice
 
 ```bash
-python scripts/mcq_generate_cli.py \
+mcqgen \
   --field "Physics" \
   --subfield "Mechanics" \
   --difficulty hard \
   --count 5 \
   --options 4 \
   --correct-answers 1 \
-  --provider perplexity \
-  --model sonar \
   --save questions.json
 ```
+
+After installation, run `mcqgen --help` from the project root to see the available arguments.
 
 `--correct-answers 0` requests a “None of the Above” key; a value equal to `--options` requests “All of the Above.” Other values request that exact number of option letters. The tool validates parsed answer labels and reports an error if it cannot parse the requested number of questions.
 
@@ -56,27 +55,21 @@ python scripts/binary_question_cli.py \
 
 ### Input parameters
 
-Both commands accept these parameters:
+The MCQ and binary commands share several parameters. The **Applies to** column shows which command accepts each one:
 
-| Parameter | Required | Default | Description |
+| Parameter | Applies to | Required | Default | Description |
 | --- | --- | --- | --- |
-| `--field`, `-f` | Yes | — | Main subject or topic, such as `Physics` or `Biology`. |
-| `--subfield`, `-sf` | No | None | Narrower topic within the field, such as `Mechanics`. |
-| `--difficulty`, `-d` | No | `medium` | Difficulty: `easy`, `medium`, or `hard`. |
-| `--count`, `-c` | No | `5` | Number of questions to generate; must be at least 1. |
-| `--max-tokens` | No | MCQ: `3000`; binary: `2000` | Maximum output tokens requested from the language model; must be at least 100. |
-| `--provider` | No | `perplexity` | Provider: `openai`, `claude`, `perplexity`, or `litellm`. Set the matching provider API key in your environment. |
-| `--model` | No | `sonar` | Model name for the selected provider. You may pass a provider-qualified LiteLLM model ID, for example `openai/gpt-4o-mini`. |
-| `--save` | No | Generated filename | JSON output path. If omitted, the command creates a filename automatically. |
-
-The multiple-choice command also accepts:
-
-| Parameter | Required | Default | Description |
-| --- | --- | --- | --- |
-| `--options`, `-o` | Yes | — | Number of answer options per question; must be greater than 1. |
-| `--correct-answers` | No | `1` | Number of correct option letters. Use `0` for “None of the Above,” or set it equal to `--options` for “All of the Above.” It cannot exceed the number of options. |
-
-The binary command also accepts `--question-type`, `-qt` (default `true_false`), which selects `true_false` or `yes_no`. Binary questions are displayed after generation.
+| `--field`, `-f` | Both | Yes | — | Main subject or topic, such as `Physics` or `Biology`. |
+| `--subfield`, `-sf` | Both | No | None | Narrower topic within the field, such as `Mechanics`. |
+| `--difficulty`, `-d` | Both | No | `medium` | Difficulty: `easy`, `medium`, or `hard`. |
+| `--count`, `-c` | Both | No | `5` | Number of questions to generate; must be at least 1. |
+| `--max-tokens` | Both | No | MCQ: `3000`; binary: `2000` | Maximum output tokens requested from the language model; must be at least 100. |
+| `--provider` | Both | No | `ollama` | Provider: `ollama`, `openai`, `claude`, `perplexity`, or `litellm`. The default runs locally; hosted providers need their matching API key. |
+| `--model` | Both | No | `gemma4` | Model name for the selected provider. With the default Ollama provider, Gemma 4 must be installed locally (`ollama pull gemma4`). |
+| `--save` | Both | No | Generated filename | JSON output path. If omitted, the command creates a filename automatically. |
+| `--options`, `-o` | MCQ only | Yes | — | Number of answer options per question; must be greater than 1. |
+| `--correct-answers` | MCQ only | No | `1` | Number of correct option letters. Use `0` for “None of the Above,” or set it equal to `--options` for “All of the Above.” It cannot exceed the number of options. |
+| `--question-type`, `-qt` | Binary only | No | `true_false` | Select `true_false` or `yes_no`. Binary questions are displayed after generation. |
 
 ## Python package
 
