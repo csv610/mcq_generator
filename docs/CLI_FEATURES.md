@@ -62,7 +62,7 @@ src/mcq_generator/
 
 | Provider | Models | Env Variable |
 |----------|--------|-------------|
-| Perplexity (default) | sonar, sonar-pro | `PERPLEXITY_API_KEY` |
+| Ollama (default, local) | gemma4 | None; requires Ollama and `ollama pull gemma4` |
 | OpenAI | gpt-4o-mini, gpt-4o, gpt-4 | `OPENAI_API_KEY` |
 | Anthropic | claude-3-5-sonnet, claude-3-5-haiku | `ANTHROPIC_API_KEY` |
 | LiteLLM | Any litellm-supported model | Varies |
