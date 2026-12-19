@@ -1,6 +1,6 @@
 # MCQ Generator - Usage Guide
 
-Two CLI tools are provided: one for multiple-choice questions and one for binary (True/False, Yes/No) questions.
+Use the single `mcqgen` command for multiple-choice, True/False, and Yes/No questions. Select the format with `--type`.
 
 ## Installation
 
@@ -16,12 +16,12 @@ The default provider is local Ollama. Install Ollama and pull Gemma 4:
 ollama pull gemma4
 ```
 
-## MCQ Generation CLI
+## Unified Generation CLI
 
 ### Basic Usage
 
 ```bash
-python scripts/mcq_generate_cli.py \
+mcqgen \
   --field "Physics" \
   --difficulty hard \
   --count 5 \
@@ -38,7 +38,8 @@ python scripts/mcq_generate_cli.py \
 | `--subfield, -sf` | No | Sub-category within field | None |
 | `--difficulty, -d` | No | easy, medium, hard | medium |
 | `--count, -c` | No | Number of questions | 5 |
-| `--options, -o` | Yes | Options per question (> 1) | - |
+| `--type` | No | multiple_choice, true_false, yes_no | multiple_choice |
+| `--options, -o` | No | Options per multiple-choice question (> 1) | 4 |
 | `--correct-answers` | No | Correct answers per question | 1 |
 | `--max-tokens` | No | Max tokens for LLM | 3000 |
 | `--provider` | No | ollama, openai, claude, perplexity, litellm | ollama |
@@ -49,54 +50,26 @@ python scripts/mcq_generate_cli.py \
 
 ```bash
 # Minimum required
-python scripts/mcq_generate_cli.py --field "History" --options 4
+mcqgen --field "History"
 
 # Custom difficulty and count
-python scripts/mcq_generate_cli.py -f "Biology" -d easy -c 10 -o 4 --save biology.json
+mcqgen -f "Biology" -d easy -c 10 -o 4 --save biology.json
 
 # Multiple correct answers ("Select all that apply")
-python scripts/mcq_generate_cli.py -f "Math" -o 5 --correct-answers 2
+mcqgen -f "Math" -o 5 --correct-answers 2
 
 # "None of the Above" questions
-python scripts/mcq_generate_cli.py -f "Chemistry" -o 4 --correct-answers 0
+mcqgen -f "Chemistry" -o 4 --correct-answers 0
 ```
 
-## Binary Question Generation CLI
-
-### Basic Usage
-
-```bash
-python scripts/binary_question_cli.py \
-  --field "Biology" \
-  --difficulty easy \
-  --count 5 \
-  --question-type true_false \
-  --save biology_tf.json
-```
-
-### Options
-
-| Flag | Required | Description | Default |
-|------|----------|-------------|---------|
-| `--field, -f` | Yes | Subject field | - |
-| `--subfield, -sf` | No | Sub-category within field | None |
-| `--difficulty, -d` | No | easy, medium, hard | medium |
-| `--count, -c` | No | Number of questions | 5 |
-| `--question-type, -qt` | No | true_false, yes_no | true_false |
-| `--max-tokens` | No | Max tokens for LLM | 2000 |
-| `--provider` | No | ollama, openai, claude, perplexity, litellm | ollama |
-| `--model` | No | Model name | gemma4 |
-| `--save` | No | Output JSON file | auto-generated |
-| `--display` | No | Show questions after generation | True |
-
-### Examples
+### True/False and Yes/No examples
 
 ```bash
 # True/False questions
-python scripts/binary_question_cli.py -f "Physics" -qt true_false
+mcqgen -f "Physics" --type true_false
 
-# Yes/No questions with custom provider
-python scripts/binary_question_cli.py -f "History" -qt yes_no --provider openai --model gpt-4o-mini
+# Yes/No questions
+mcqgen -f "History" --type yes_no
 ```
 
 ## JSON Output Format
@@ -141,8 +114,7 @@ python scripts/binary_question_cli.py -f "History" -qt yes_no --provider openai 
 
 ## Logging
 
-- MCQ CLI logs to `mcq_generate.log`
-- Binary question CLI logs to `binary_question_cli.log`
+- The `mcqgen` command logs to `mcq_generate.log`
 
 ## Troubleshooting
 
@@ -154,6 +126,6 @@ Invalid input: Number of options (--options) must be greater than 1
 Invalid input: Max tokens must be at least 100
 ```
 
-### API Errors
+### Provider Errors
 
-Check your API key is set and valid for the chosen provider.
+For the default local provider, make sure Ollama is running and Gemma 4 is installed with `ollama pull gemma4`. For a hosted provider, check that its API key is set and valid.
