@@ -38,7 +38,7 @@ mcqgen \
 | `--subfield, -sf` | No | Sub-category within field | None |
 | `--difficulty, -d` | No | easy, medium, hard | medium |
 | `--count, -c` | No | Number of questions | 5 |
-| `--type` | No | multiple_choice, true_false, yes_no | multiple_choice |
+| `--type` | No; specify to select True/False or Yes/No | multiple_choice, true_false, yes_no | multiple_choice |
 | `--options, -o` | No | Options per multiple-choice question (> 1) | 4 |
 | `--correct-answers` | No | Correct answers per question | 1 |
 | `--max-tokens` | No | Max tokens for LLM | 3000 |
