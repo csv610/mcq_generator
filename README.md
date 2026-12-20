@@ -57,6 +57,8 @@ Use `--type yes_no` for Yes/No questions. The same `mcqgen` command handles all 
 
 Use `--type` (or `--question-type`) to choose the format, then run all formats with `mcqgen`:
 
+`--options` and `--correct-answers` are only valid with `--type multiple_choice`. If either is supplied for True/False or Yes/No, the command reports a validation error instead of ignoring it.
+
 | Parameter | Applies to | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `--field`, `-f` | All | Yes | — | Main subject or topic, such as `Physics` or `Biology`. |
