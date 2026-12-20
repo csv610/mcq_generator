@@ -55,10 +55,6 @@ Use `--type yes_no` for Yes/No questions. The same `mcqgen` command handles all 
 
 ### Input parameters
 
-Use `--type` (or `--question-type`) to choose the format, then run all formats with `mcqgen`:
-
-`--options` and `--correct-answers` are only valid with `--type multiple_choice`. If either is supplied for True/False or Yes/No, the command reports a validation error instead of ignoring it.
-
 | Parameter | Applies to | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `--field`, `-f` | All | Yes | — | Main subject or topic, such as `Physics` or `Biology`. |
@@ -69,9 +65,9 @@ Use `--type` (or `--question-type`) to choose the format, then run all formats w
 | `--provider` | All | No | `ollama` | Provider: `ollama`, `openai`, `claude`, `perplexity`, or `litellm`. The default runs locally; hosted providers need their matching API key. |
 | `--model` | All | No | `gemma4` | Model name for the selected provider. With Ollama, install Gemma 4 locally using `ollama pull gemma4`. |
 | `--save` | All | No | Generated filename | JSON output path. If omitted, the command creates a filename automatically. |
-| `--type`, `--question-type`, `-qt` | All | No; specify to select True/False or Yes/No | `multiple_choice` | Choose `multiple_choice`, `true_false`, or `yes_no`. Omit it for multiple choice. |
-| `--options`, `-o` | Multiple choice | No | `4` | Number of answer options per question; must be greater than 1. |
-| `--correct-answers` | Multiple choice | No | `1` | Number of correct option letters. Use `0` for “None of the Above,” or set it equal to `--options` for “All of the Above.” It cannot exceed the number of options. |
+| `--type`, `--question-type`, `-qt` | All | No; required to select a non-default type | `multiple_choice` | Select one of three types: `multiple_choice`, `true_false`, or `yes_no`. |
+| `--options`, `-o` | Multiple choice | No | `4` | Number of answer options per question; must be greater than 1. Supplying this with `true_false` or `yes_no` returns an error. |
+| `--correct-answers` | Multiple choice | No | `1` | Number of correct option letters. Use `0` for “None of the Above,” or set it equal to `--options` for “All of the Above.” Supplying this with `true_false` or `yes_no` returns an error. |
 
 ## Python package
 
