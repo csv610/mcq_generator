@@ -40,7 +40,7 @@ mcqgen \
 | `--count, -c` | No | Number of questions | 5 |
 | `--type` | No; specify to select True/False or Yes/No | multiple_choice, true_false, yes_no | multiple_choice |
 | `--options, -o` | No | Options per multiple-choice question (> 1) | 4 |
-| `--correct-answers` | No | Correct answers per question | 1 |
+| `--correct-answers` | No | Correct option letters: 1 for single-answer MCQ; 2+ for multiple-answer MCQ. 0 means None of the Above; equal to `--options` means All of the Above. | 1 |
 | `--max-tokens` | No | Max tokens for LLM | 3000 |
 | `--provider` | No | ollama, openai, claude, perplexity, litellm | ollama |
 | `--model` | No | Model name | gemma4 |
