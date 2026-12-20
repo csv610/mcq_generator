@@ -55,11 +55,20 @@ def _validate_cli_args(args) -> None:
     if args.max_tokens < 100:
         raise ValueError("Max tokens must be at least 100")
 
-    if args.question_type == "multiple_choice" and args.options < 2:
-        raise ValueError("Number of options (--options) must be greater than 1")
-
     if args.question_type != "multiple_choice":
+        if args.options is not None:
+            raise ValueError("--options can only be used with --type multiple_choice")
+        if args.correct_answers is not None:
+            raise ValueError("--correct-answers can only be used with --type multiple_choice")
         return
+
+    if args.options is None:
+        args.options = 4
+    if args.correct_answers is None:
+        args.correct_answers = 1
+
+    if args.options < 2:
+        raise ValueError("Number of options (--options) must be greater than 1")
 
     if args.correct_answers < 0:
         msg = "Number of correct answers must be at least 0 (0 means 'None of the Above')"
@@ -131,12 +140,16 @@ def main():
         help="Question format (default: multiple_choice)",
     )
     parser.add_argument(
-        "--options", "-o", type=int, default=4, help="Options per multiple-choice question (default: 4)"
+        "--options",
+        "-o",
+        type=int,
+        default=None,
+        help="Options per multiple-choice question (default: 4)",
     )
     parser.add_argument(
         "--correct-answers",
         type=int,
-        default=1,
+        default=None,
         help='Correct answers per question (0 for "None of the Above", default: 1)',
     )
     parser.add_argument(
