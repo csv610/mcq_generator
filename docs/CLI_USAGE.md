@@ -46,6 +46,8 @@ mcqgen \
 | `--model` | No | Model name | gemma4 |
 | `--save` | No | Output JSON file | auto-generated |
 
+`--options` and `--correct-answers` apply only to `multiple_choice`. Supplying either with `--type true_false` or `--type yes_no` produces a validation error.
+
 ### Examples
 
 ```bash
